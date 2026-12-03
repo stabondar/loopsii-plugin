@@ -1,12 +1,12 @@
 ---
 name: loopsii
-description: Use the Loopsii MCP tools to read and update the user's freelance workspace — projects, clients, tasks, time entries, meetings, recordings and documents. Use it whenever the user asks about their work, wants to log time, create or update tasks, or asks what was said or decided in a meeting.
+description: Use the Loopsii MCP tools to read and update the user's freelance work in Loopsii, the all-in-one app for freelancers: projects, clients, tasks, time entries, meetings, recordings and documents. Use it whenever the user asks about their work, wants to log time, create or update tasks, asks what was said, decided or shown in a meeting, or pastes a Loopsii link.
 ---
 
 # Working with Loopsii
 
-Loopsii is the user's own workspace. Every tool acts on their account, and every tool that returns a
-`url` returns the record's page inside the app.
+Every tool acts on the user's own Loopsii account, and every tool that returns a `url` returns the
+record's page inside the app.
 
 ## Ground rules
 
@@ -19,16 +19,22 @@ Loopsii is the user's own workspace. Every tool acts on their account, and every
   `project`, `client` or `since` when the user scopes the question.
 - Archived projects are left out of `list_projects` unless you pass `include_archived`; a project name
   still finds an archived project when no active one matches.
+- A pasted `https://<workspace>.loopsii.com/...` link is a record in this account. Pass the whole URL
+  to `fetch` or to the matching `get_*` / `update_*` tool. Never open it in a browser or a web fetch:
+  the page needs the user's login and shows you only the login screen.
 
 ## Time
 
 - `add_time_entry` logs finished work: duration (`1h30m`, `45m`), the project, and a description of what
-  was actually done. Never invent the description — take it from the user's words.
+  was actually done. Never invent the description: take it from the user's words. When the user says
+  when the work happened ("from 9:40 to 11:15"), pass `start` and `end` (or `start` and `duration`);
+  clock times are read in the account's timezone.
 - `timer_start` starts a running timer (it stops any running one first); `timer_stop` ends it and
   reports the entry; `timer_status` says what is running.
 - Ask for the project when it is ambiguous; do not guess between similarly named projects.
-- `update_time_entry` files a logged entry under another project or fixes its description; take the
-  entry id from `list_time_entries`.
+- `update_time_entry` files a logged entry under another project, fixes its description or moves it to
+  the hour the work really started; take the entry id from `list_time_entries` and pass only what
+  changes.
 
 ## Tasks and projects
 
@@ -37,7 +43,7 @@ Loopsii is the user's own workspace. Every tool acts on their account, and every
 - `update_project` overwrites the fields you pass (stage, dates, price). Pass only what changes.
 - Project stages are negotiation → planning → working → closure.
 - `get_task` returns the task with its comments. `add_task_comment` posts as the user, and on a project
-  shared with a client the comment shows in the client portal — post only what the user asked for,
+  shared with a client the comment shows in the client portal. Post only what the user asked for,
   written the way they would write it.
 
 ## Meetings
@@ -47,6 +53,17 @@ Loopsii is the user's own workspace. Every tool acts on their account, and every
 - For precise questions ("what exactly did Vlad say about the polygon budget?") call `get_meeting` with
   `include_transcript: true`. Long transcripts come in pages: while `transcriptNextOffset` is not null,
   call again with `transcript_offset` set to it.
+- Transcript lines start with their time (`[12:34] Anna: ...`) and every chapter carries a `url`. When
+  you point to a moment, cite the time as `[12:34]` and link `<meeting url>?t=12:34`, which opens the
+  meeting at that moment.
+- When `get_meeting` or `get_recording` returns `screen`, the screen was recorded for those stretches.
+  If the conversation points at something shown and not said ("this option", "like here", a design),
+  call `get_meeting_frames` or `get_recording_frames` with those times in `at` before you guess what it
+  was. A moment the screen was not recorded comes back under `notShown`.
+- When the user says a word in a transcript or the notes is wrong ("it's Skelar, not Scalar"), use
+  `fix_meeting_term` or `fix_recording_term`: it fixes it everywhere in that record and Loopsii learns
+  the spelling. `rename_meeting_speaker` gives "Speaker 2" their real name. Use these only when the
+  user asks.
 - `update_meeting` and `update_recording` rename a meeting or recording or file it under a project. When
   a follow-up task comes from a meeting, pass `meeting` to `create_task` so the task is linked to it.
 

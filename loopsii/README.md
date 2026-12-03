@@ -13,14 +13,16 @@ Add it from the Claude directory, or in Claude Code:
 claude plugin install loopsii
 ```
 
-On first use Claude opens the Loopsii sign-in screen; check the account and press **Allow**.
+On first use Claude opens the Loopsii login screen; check the account and press **Allow**.
 
 ## What it can do
 
 - Search your whole workspace and open any project, client, task, document, meeting or recording.
-- Read meeting notes and full transcripts, and answer questions about what was said in a meeting.
-- Log hours, start and stop your timer.
-- Create and update projects, clients, tasks and documents. It can never delete anything.
+- Read meeting notes and full transcripts with timestamps, and answer what was said or decided in a meeting.
+- Look at what was on screen in a meeting or a screen recording, at the moments you ask about.
+- Fix a word the transcription got wrong, or give a speaker their real name.
+- Log hours, start and stop your timer, and correct recent entries.
+- Create and update projects, clients, tasks and documents, and comment on tasks. It never deletes anything.
 
 ## Privacy Policy
 
