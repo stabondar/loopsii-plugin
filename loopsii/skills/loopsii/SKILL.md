@@ -48,6 +48,9 @@ record's page inside the app.
 
 ## Meetings
 
+- Meetings and screen recordings are made by the user with Loopsii for Mac, and telling the other
+  participants and getting their consent is the user's job. These tools only read what is already
+  recorded: they never start a recording, join a call or capture a screen.
 - `list_meetings` finds the meeting; `get_meeting` gives its notes, tasks and project. Answer from the
   notes when they cover the question.
 - For precise questions ("what exactly did Vlad say about the polygon budget?") call `get_meeting` with

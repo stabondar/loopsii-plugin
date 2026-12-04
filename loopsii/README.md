@@ -24,6 +24,17 @@ On first use Claude opens the Loopsii login screen; check the account and press 
 - Log hours, start and stop your timer, and correct recent entries.
 - Create and update projects, clients, tasks and documents, and comment on tasks. It never deletes anything.
 
+## Recording and consent
+
+Meetings are recorded by the account owner with Loopsii for Mac on their own computer: no bot joins the
+call, and when screen recording is on it captures the call window. The person recording must tell
+everyone on the call and get any consent the law requires before recording, as section 7 of the
+[Terms](https://loopsii.com/terms) and the [Privacy Policy](https://loopsii.com/privacy) say. While
+recording, Loopsii for Mac offers a button that copies a heads-up message for the call chat.
+
+This plugin only reads meetings and recordings that already exist in the account. It never starts a
+recording, never joins a call and never captures a screen.
+
 ## Privacy Policy
 
 The plugin sends tool requests to Loopsii's own API (`app.loopsii.com`) on your behalf and returns
