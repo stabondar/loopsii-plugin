@@ -1,6 +1,6 @@
 ---
 name: loopsii
-description: Use the Loopsii MCP tools to read and update the user's freelance work in Loopsii, the all-in-one app for freelancers: projects, clients, tasks, time entries, meetings, recordings and documents. Use it whenever the user asks about their work, wants to log time, create or update tasks, asks what was said, decided or shown in a meeting, or pastes a Loopsii link.
+description: Use the Loopsii MCP tools to read and update the user's freelance work in Loopsii, the all-in-one app for freelancers, with projects, clients, tasks, time entries, meetings, recordings and documents. Use it whenever the user asks about their work, wants to log time, create or update tasks, asks what was said, decided or shown in a meeting, or pastes a Loopsii link.
 ---
 
 # Working with Loopsii
@@ -13,15 +13,20 @@ record's page inside the app.
 - Finish every reply that created or changed something with the record's `url` as a link. The user is
   usually reading you with no Loopsii tab open.
 - The `url` is never a public share link. Do not describe it as something the user can send to a client.
-- Nothing here deletes. If the user asks to delete a record, say that deletion happens in the app.
+  A public link comes only from `turn_on_share_link`, and only when the user asks for one.
+- Deleting (`delete_items`), changing an invoice (`update_invoice`), turning on a public link and
+  anything a client would see wait for the user. The tool only prepares the change and returns a `url`
+  where the user confirms it. Give them that `url`, say that nothing has changed yet, and never report
+  it as done before `get_prepared_change` says it was confirmed. Delete only what the user asked to
+  delete.
 - Use `search` first whenever the user names something you do not have an id for ("the Acme brief",
-  "that invoice"), then `fetch` or the matching `get_*` tool for the full record. Narrow it with `type`,
-  `project`, `client` or `since` when the user scopes the question.
+  "that invoice"), then the matching `get_*` tool for the full record. Narrow it with `type`, `project`,
+  `client` or `since` when the user scopes the question.
 - Archived projects are left out of `list_projects` unless you pass `include_archived`; a project name
   still finds an archived project when no active one matches.
-- A pasted `https://<workspace>.loopsii.com/...` link is a record in this account. Pass the whole URL
-  to `fetch` or to the matching `get_*` / `update_*` tool. Never open it in a browser or a web fetch:
-  the page needs the user's login and shows you only the login screen.
+- A Loopsii link the user pastes is a record in this account. Pass it whole to the matching `get_*` or
+  `update_*` tool. Never open it as a page: it needs the user's login and shows you only the login
+  screen.
 
 ## Time
 
@@ -56,9 +61,8 @@ record's page inside the app.
 - For precise questions ("what exactly did Vlad say about the polygon budget?") call `get_meeting` with
   `include_transcript: true`. Long transcripts come in pages: while `transcriptNextOffset` is not null,
   call again with `transcript_offset` set to it.
-- Transcript lines start with their time (`[12:34] Anna: ...`) and every chapter carries a `url`. When
-  you point to a moment, cite the time as `[12:34]` and link `<meeting url>?t=12:34`, which opens the
-  meeting at that moment.
+- Transcript lines start with their time and every chapter carries a `url`. When you point to a moment,
+  give its time and a link that opens the meeting there; `get_meeting` says how to build one.
 - When `get_meeting` or `get_recording` returns `screen`, the screen was recorded for those stretches.
   If the conversation points at something shown and not said ("this option", "like here", a design),
   call `get_meeting_frames` or `get_recording_frames` with those times in `at` before you guess what it
